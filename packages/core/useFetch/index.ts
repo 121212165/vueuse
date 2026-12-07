@@ -1,4 +1,4 @@
-import type { EventHookOn, Fn, Stoppable } from '@vueuse/shared'
+﻿import type { EventHookOn, Fn, Stoppable } from '@vueuse/shared'
 import type { ComputedRef, MaybeRefOrGetter, ShallowRef } from 'vue'
 import { containsProp, createEventHook, toRef, until, useTimeoutFn } from '@vueuse/shared'
 import { computed, isRef, shallowReadonly, shallowRef, toValue, watch } from 'vue'
@@ -73,13 +73,13 @@ export interface UseFetchReturn<T> {
 
   // methods
   get: () => UseFetchReturn<T> & PromiseLike<UseFetchReturn<T>>
-  post: (payload?: MaybeRefOrGetter<unknown>, type?: string) => UseFetchReturn<T> & PromiseLike<UseFetchReturn<T>>
-  put: (payload?: MaybeRefOrGetter<unknown>, type?: string) => UseFetchReturn<T> & PromiseLike<UseFetchReturn<T>>
-  delete: (payload?: MaybeRefOrGetter<unknown>, type?: string) => UseFetchReturn<T> & PromiseLike<UseFetchReturn<T>>
-  patch: (payload?: MaybeRefOrGetter<unknown>, type?: string) => UseFetchReturn<T> & PromiseLike<UseFetchReturn<T>>
-  head: (payload?: MaybeRefOrGetter<unknown>, type?: string) => UseFetchReturn<T> & PromiseLike<UseFetchReturn<T>>
-  options: (payload?: MaybeRefOrGetter<unknown>, type?: string) => UseFetchReturn<T> & PromiseLike<UseFetchReturn<T>>
-  query: (payload?: MaybeRefOrGetter<unknown>, type?: string) => UseFetchReturn<T> & PromiseLike<UseFetchReturn<T>>
+  post: <P = unknown>(payload?: MaybeRefOrGetter<P>, type?: FetchPayloadType) => UseFetchReturn<T> & PromiseLike<UseFetchReturn<T>>
+  put: <P = unknown>(payload?: MaybeRefOrGetter<P>, type?: FetchPayloadType) => UseFetchReturn<T> & PromiseLike<UseFetchReturn<T>>
+  delete: <P = unknown>(payload?: MaybeRefOrGetter<P>, type?: FetchPayloadType) => UseFetchReturn<T> & PromiseLike<UseFetchReturn<T>>
+  patch: <P = unknown>(payload?: MaybeRefOrGetter<P>, type?: FetchPayloadType) => UseFetchReturn<T> & PromiseLike<UseFetchReturn<T>>
+  head: <P = unknown>(payload?: MaybeRefOrGetter<P>, type?: FetchPayloadType) => UseFetchReturn<T> & PromiseLike<UseFetchReturn<T>>
+  options: <P = unknown>(payload?: MaybeRefOrGetter<P>, type?: FetchPayloadType) => UseFetchReturn<T> & PromiseLike<UseFetchReturn<T>>
+  query: <P = unknown>(payload?: MaybeRefOrGetter<P>, type?: FetchPayloadType) => UseFetchReturn<T> & PromiseLike<UseFetchReturn<T>>
 
   // type
   json: <JSON = any>() => UseFetchReturn<JSON> & PromiseLike<UseFetchReturn<JSON>>
@@ -90,6 +90,12 @@ export interface UseFetchReturn<T> {
 }
 
 type DataType = 'text' | 'json' | 'blob' | 'arrayBuffer' | 'formData'
+
+/**
+ * Known payload Content-Type aliases accepted by the chained request methods.
+ * Falls back to any custom Content-Type string.
+ */
+export type FetchPayloadType = 'json' | 'text' | (string & {})
 type HttpMethod = 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH' | 'HEAD' | 'OPTIONS' | 'QUERY'
 type Combination = 'overwrite' | 'chain'
 
@@ -350,7 +356,7 @@ export function useFetch<T>(url: MaybeRefOrGetter<string>, ...args: any[]): UseF
     method: HttpMethod
     type: DataType
     payload: unknown
-    payloadType?: string
+    payloadType?: FetchPayloadType
   }
 
   const config: InternalConfig = {
@@ -589,7 +595,7 @@ export function useFetch<T>(url: MaybeRefOrGetter<string>, ...args: any[]): UseF
   }
 
   function setMethod(method: HttpMethod) {
-    return (payload?: unknown, payloadType?: string) => {
+    return (payload?: unknown, payloadType?: FetchPayloadType) => {
       if (!isFetching.value) {
         config.method = method
         config.payload = payload

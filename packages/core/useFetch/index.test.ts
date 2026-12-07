@@ -1,7 +1,7 @@
-import type { AfterFetchContext, OnFetchErrorContext } from './index'
+﻿import type { AfterFetchContext, OnFetchErrorContext } from './index'
 import { until } from '@vueuse/shared'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { ref as deepRef, nextTick, shallowRef } from 'vue'
+import { ref as deepRef, nextTick, shallowRef, type ShallowRef } from 'vue'
 import { baseUrl } from '../../.test/mockServer'
 import { createFetch as _createFetch_, useFetch } from './index'
 
@@ -888,5 +888,25 @@ describe('useFetch', () => {
       expect(aborted.value).toBe(true)
       expect(error).toBe(reason)
     })
+  })
+})
+
+
+describe('useFetch method generics', () => {
+  const expectType = <T>(value: T) => value
+
+  it('accepts an explicit payload generic on chained methods', () => {
+    interface Payload { name: string }
+    useFetch(baseUrl).post<Payload>({ name: 'foo' }, 'json')
+    useFetch(baseUrl).put<Payload>({ name: 'foo' }, 'text')
+    useFetch(baseUrl).post({ name: 'foo' }, 'application/x-www-form-urlencoded')
+  })
+
+  it('keeps response type inference on .json()', () => {
+    interface User { name: string }
+    const { data } = useFetch(jsonUrl).json<User>()
+    expectType<ShallowRef<User | null>>(data)
+    // @ts-expect-error data should be User | null
+    expectType<ShallowRef<number | null>>(data)
   })
 })
