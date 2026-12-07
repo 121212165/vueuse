@@ -1,4 +1,4 @@
-﻿import type { EventHookOn, Fn, Stoppable } from '@vueuse/shared'
+import type { EventHookOn, Fn, Stoppable } from '@vueuse/shared'
 import type { ComputedRef, MaybeRefOrGetter, ShallowRef } from 'vue'
 import { containsProp, createEventHook, toRef, until, useTimeoutFn } from '@vueuse/shared'
 import { computed, isRef, shallowReadonly, shallowRef, toValue, watch } from 'vue'

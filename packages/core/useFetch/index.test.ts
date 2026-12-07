@@ -1,7 +1,8 @@
-﻿import type { AfterFetchContext, OnFetchErrorContext } from './index'
+import type { ShallowRef } from 'vue'
+import type { AfterFetchContext, OnFetchErrorContext } from './index'
 import { until } from '@vueuse/shared'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { ref as deepRef, nextTick, shallowRef, type ShallowRef } from 'vue'
+import { ref as deepRef, nextTick, shallowRef } from 'vue'
 import { baseUrl } from '../../.test/mockServer'
 import { createFetch as _createFetch_, useFetch } from './index'
 
@@ -890,7 +891,6 @@ describe('useFetch', () => {
     })
   })
 })
-
 
 describe('useFetch method generics', () => {
   const expectType = <T>(value: T) => value
