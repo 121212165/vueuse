@@ -1,7 +1,7 @@
-import type { ShallowRef } from 'vue'
-import type { AfterFetchContext, OnFetchErrorContext } from './index'
+import type { MaybeRefOrGetter, ShallowRef } from 'vue'
+import type { AfterFetchContext, FetchPayloadType, OnFetchErrorContext, UseFetchReturn } from './index'
 import { until } from '@vueuse/shared'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { ref as deepRef, nextTick, shallowRef } from 'vue'
 import { baseUrl } from '../../.test/mockServer'
 import { createFetch as _createFetch_, useFetch } from './index'
@@ -895,11 +895,14 @@ describe('useFetch', () => {
 describe('useFetch method generics', () => {
   const expectType = <T>(value: T) => value
 
-  it('accepts an explicit payload generic on chained methods', () => {
-    interface Payload { name: string }
-    useFetch(baseUrl).post<Payload>({ name: 'foo' }, 'json')
-    useFetch(baseUrl).put<Payload>({ name: 'foo' }, 'text')
-    useFetch(baseUrl).post({ name: 'foo' }, 'application/x-www-form-urlencoded')
+  it('chained methods carry a payload generic and a payload type alias', () => {
+    type ExpectedMethod = <P = unknown>(
+      payload?: MaybeRefOrGetter<P>,
+      type?: FetchPayloadType,
+    ) => UseFetchReturn<unknown> & PromiseLike<UseFetchReturn<unknown>>
+
+    expectTypeOf<UseFetchReturn<unknown>['post']>().toExtend<ExpectedMethod>()
+    expectTypeOf<UseFetchReturn<unknown>['put']>().toExtend<ExpectedMethod>()
   })
 
   it('keeps response type inference on .json()', () => {
